@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор начислений Veolia Energy Tashkent</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background: #f0f2f5; color: #333; }
+        .container { max-width: 950px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .header-brand { text-align: center; margin-bottom: 20px; }
+        .header-brand img { height: 95px; width: auto; margin-bottom: 8px; }
+        h2 { text-align: center; color: #1a365d; margin: 0; }
+        .panel { display: flex; flex-wrap: wrap; gap: 15px; background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .field { flex: 1 1 180px; }
+        label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; color: #475569; }
+        input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { background: #e30613; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; transition: 0.2s; }
+        button:hover { background: #c00510; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: right; }
+        th { background: #1e293b; color: #fff; text-align: center; font-weight: 600; }
+        td.month-col { text-align: left; font-weight: 600; }
+        tr:nth-child(even) { background: #f8fafc; }
+        tr.total-row { font-weight: bold; background: #f1f5f9; font-size: 14px; }
+        .summary-card { background: #fef2f2; border-left: 4px solid #e30613; padding: 15px; border-radius: 6px; margin-top: 20px; display: flex; justify-content: space-between; font-size: 16px; font-weight: bold; }
+        .note { font-size: 12px; color: #64748b; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-brand">
+        <img src="data:image/png;base64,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mu5Jzh3zFKMp+4KP9pz5pHScPiPvhkcmIhEJd3iibja2/5vqyKVGTsdJMhdHv0gnwk5EPT09P/nJT7q7u8MXpGn6+te/vrOz86GHHtq1a9fkyZOXLVtGRMy8b9++++6778orr5w3bx6AI0eOrF27tqenJ7yrqsuXL580adJDDz20Z8+emq7sfSaTmTZt2oUXXpjJZIhoYGBg/fr1+/bt896Hs1R16dKl69aty+Vy11xzDTMz88DAwH333dfc3Lx06dLwhMVicdWqVYODg9baKIqccyKSpunVV189b968xx9/fPPmzXPmzFm0aNFIn4Lt27evX7++UqmM0C5N08WLF8+ePbu7u/uee+654IILzj777IDuwYMH77333gsvvHDhwoXr1q3bsWPHG97whkKhkKbpAw880NXVde2113Z2dq5fv37r1q1u+Ojs7HzDG97w8MMP7969u729fcmSJdZaZj58+PDKlSsXLVpkrf3Rj35krTXGGGOSJHHONTQ03HTTTdls9qReg4BNd3f3V7/61WPHjs2bN6+5uTkskziOAezfv//ZZ5/duXNnY2PjJZdcAqBcLm/duvWcc84BcOjQoW984xtDQ0Pz5s1ramoKKyiOY1Xdtm3b0aNHL7jgAgDW2q6urlWrVvX39994440DAwPf/OY39+/fP3v27MmTJ4fN4b1vamqaOnXqt771rVwut3jxYufcXXfdtX379ne/+93M7L0Py7alpaWxsXFwcPCpp56aPXv2lClTyuVyfX19f3//vffeW61Wu7u7582b19LSQkRdXV133HGHtXbevHmZTCasfQANDQ0Aenp6Nm7cOHPmTFX13hNRqVTasmXLzJkzAWzcuHHv3r2ve93r8vn8D3/4wx//+MdhyT744IP3339/e3v7jBkzwhJpaWkJ1Ni2bduOHTuy2ezVV18NoFKpbN68ef78+XPmzGlra8vn81u3bu3p6bngggsymUwulws7e/TuGceps3bt2iNHjrzjHe84//zzx7qArG1oaGhsbFy9evX06dMnTpwYXgyXe+KJJ/r7+9/xjncEtI5bqc4ZY5qamm644YbwSrFYvO2223bt2gVg8+bNu3fvvvrqq0feHTkuuuiiHTt2PPjgg+edd96uXbu2bNly8803T5s2TVUD08vn89dccw2Ao0ePbtiwYeHChRdddFE4d/Xq1QCuueaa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" alt="Veolia Energy Tashkent">
+        <h2>Калькулятор начислений Veolia Energy Tashkent</h2>
+    </div>
+
+    <div class="panel">
+        <div class="field">
+            <label>Дата начала расчета:</label>
+            <input type="date" id="startDate" value="2023-12-01">
+        </div>
+        <div class="field">
+            <label>Дата окончания расчета:</label>
+            <input type="date" id="endDate" value="2026-12-31">
+        </div>
+        <div class="field">
+            <label>Площадь (м²):</label>
+            <input type="number" id="area" value="0" step="0.01">
+        </div>
+        <div class="field">
+            <label>Расчет ГВС:</label>
+            <select id="gvsMode" onchange="toggleGvsMode()">
+                <option value="norm">По нормативу (квартира)</option>
+                <option value="dorm">По нормативу (общежитие)</option>
+                <option value="meter">По счетчику (м³/мес)</option>
+            </select>
+        </div>
+        <div class="field" id="peopleField">
+            <label>Проживающих (чел.):</label>
+            <input type="number" id="people" value="1" min="1">
+        </div>
+        <div class="field" id="meterField" style="display:none;">
+            <label>Расход ГВС (м³/мес):</label>
+            <input type="number" id="meterVal" value="4" step="0.1">
+        </div>
+    </div>
+
+    <button onclick="calculateCustomPeriod()">Рассчитать за указанный период</button>
+
+    <div id="results" style="display:none;">
+        <div class="summary-card">
+            <span>ИТОГО ЗА ВЫБРАННЫЙ ПЕРИОД:</span>
+            <span id="grandTotalText" style="color: #e30613;">0 сум</span>
+        </div>
+
+        <table id="monthlyTable">
+            <thead>
+                <tr>
+                    <th>Месяц / Год</th>
+                    <th>Дней отопления</th>
+                    <th>Отопление (сум)</th>
+                    <th>Объем / Норма ГВС</th>
+                    <th>ГВС (сум)</th>
+                    <th>Итого за месяц (сум)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td class="month-col">ИТОГО ЗА ПЕРИОД</td>
+                    <td id="totHeatDays">0</td>
+                    <td id="totHeatSum">0</td>
+                    <td id="totGvsVol">-</td>
+                    <td id="totGvsSum">0</td>
+                    <td id="totGrandSum">0</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="note">* Включены тарифы с 15.12.2026 г. (314,00 сум/м² за день отопления; 67 995,00 сум/чел. или 11 607,00 сум/м³ за ГВС) и старт отопительного сезона 2026–2027 с 09.11.2026 г.</div>
+    </div>
+</div>
+
+<script>
+function toggleGvsMode() {
+    const mode = document.getElementById('gvsMode').value;
+    document.getElementById('peopleField').style.display = (mode === 'norm' || mode === 'dorm') ? 'block' : 'none';
+    document.getElementById('meterField').style.display = mode === 'meter' ? 'block' : 'none';
+}
+
+const seasons = [
+    { start: new Date(2020, 9, 17), end: new Date(2021, 3, 7) },
+    { start: new Date(2021, 9, 14), end: new Date(2022, 3, 1) },
+    { start: new Date(2022, 9, 24), end: new Date(2023, 2, 10) },
+    { start: new Date(2023, 10, 8), end: new Date(2024, 2, 26) },
+    { start: new Date(2024, 10, 7), end: new Date(2025, 2, 18) },
+    { start: new Date(2025, 10, 5), end: new Date(2026, 2, 23) },
+    { start: new Date(2026, 10, 9), end: new Date(2027, 2, 20) } // Сезон 2026/27 с 09.11.2026
+];
+
+// Тарифы отопления (за 1 м² в день)
+function getHeatingRate(date) {
+    if (date >= new Date(2026, 11, 15)) return 314.00; // С 15.12.2026
+    if (date >= new Date(2025, 10, 12)) return 241.44; // С 12.11.2025
+    if (date >= new Date(2024, 10, 15)) return 209.94; // С 15.11.2024
+    if (date >= new Date(2024, 3, 2))   return 182.56; // С 02.04.2024
+    if (date >= new Date(2024, 3, 1))   return 159.04; // 01.04.2024
+    return 142.00;
+}
+
+// Тарифы ГВС без счетчика (квартира, за 1 чел./мес)
+function getGvsNormRate(date) {
+    if (date >= new Date(2026, 11, 15)) return 67995.00; // С 15.12.2026
+    if (date >= new Date(2025, 10, 12)) return 52303.39; // С 12.11.2025
+    if (date >= new Date(2024, 10, 15)) return 45481.20; // С 15.11.2024
+    if (date >= new Date(2024, 3, 2))   return 39548.88; // С 02.04.2024
+    if (date >= new Date(2024, 3, 1))   return 34389.60; // 01.04.2024
+    return 30705.00;
+}
+
+// Тарифы ГВС без счетчика (общежития, за 1 чел./мес)
+function getGvsDormRate(date) {
+    if (date >= new Date(2026, 11, 15)) return 50580.00; // С 15.12.2026
+    return getGvsNormRate(date);
+}
+
+// Тарифы ГВС по счетчику (за 1 м³)
+function getGvsMeterRate(date) {
+    if (date >= new Date(2026, 11, 15)) return 11607.00; // С 15.12.2026
+    if (date >= new Date(2025, 10, 12)) return 8928.67;  // С 12.11.2025
+    if (date >= new Date(2024, 10, 15)) return 7764.06;  // С 15.11.2024
+    if (date >= new Date(2024, 3, 2))   return 6751.36;  // С 02.04.2024
+    if (date >= new Date(2024, 3, 1))   return 5871.04;  // 01.04.2024
+    return 5242.00;
+}
+
+function calculateCustomPeriod() {
+    const startVal = document.getElementById('startDate').value;
+    const endVal = document.getElementById('endDate').value;
+
+    if (!startVal || !endVal) {
+        alert("Пожалуйста, выберите даты начала и окончания!");
+        return;
+    }
+
+    const start = new Date(startVal + 'T00:00:00');
+    const end = new Date(endVal + 'T23:59:59');
+
+    if (start > end) {
+        alert("Дата начала не может быть позже даты окончания!");
+        return;
+    }
+
+    const area = parseFloat(document.getElementById('area').value) || 0;
+    const gvsMode = document.getElementById('gvsMode').value;
+    const people = parseFloat(document.getElementById('people').value) || 0;
+    const meterVal = parseFloat(document.getElementById('meterVal').value) || 0;
+
+    const tbody = document.querySelector('#monthlyTable tbody');
+    tbody.innerHTML = '';
+
+    let curMonthStart = new Date(start.getFullYear(), start.getMonth(), 1);
+    let totalHeatDays = 0, totalHeatSum = 0, totalGvsSum = 0, totalGvsVol = 0;
+
+    const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+    while (curMonthStart <= end) {
+        let year = curMonthStart.getFullYear();
+        let month = curMonthStart.getMonth();
+        let daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let monthHeatDays = 0;
+        let monthHeatSum = 0;
+        let monthGvsSum = 0;
+        let monthGvsVol = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            let curDate = new Date(year, month, d);
+            
+            if (curDate >= start && curDate <= end) {
+                let isHeating = seasons.some(s => curDate >= s.start && curDate <= s.end);
+                if (isHeating) {
+                    monthHeatDays++;
+                    monthHeatSum += getHeatingRate(curDate) * area;
+                }
+
+                if (gvsMode === 'norm') {
+                    monthGvsSum += (getGvsNormRate(curDate) * people) / daysInMonth;
+                } else if (gvsMode === 'dorm') {
+                    monthGvsSum += (getGvsDormRate(curDate) * people) / daysInMonth;
+                } else {
+                    let dailyVol = meterVal / daysInMonth;
+                    monthGvsSum += (getGvsMeterRate(curDate) * dailyVol);
+                    monthGvsVol += dailyVol;
+                }
+            }
+        }
+
+        let monthTotal = monthHeatSum + monthGvsSum;
+
+        if (monthTotal > 0 || monthHeatDays > 0) {
+            totalHeatDays += monthHeatDays;
+            totalHeatSum += monthHeatSum;
+            totalGvsSum += monthGvsSum;
+            totalGvsVol += monthGvsVol;
+
+            let volDisplay = gvsMode === 'meter' ? (monthGvsVol).toFixed(1) + ' м³' : people + ' чел.';
+
+            let row = `<tr>
+                <td class="month-col">${monthNames[month]} ${year}</td>
+                <td>${monthHeatDays > 0 ? monthHeatDays : '-'}</td>
+                <td>${monthHeatSum > 0 ? monthHeatSum.toLocaleString('ru-RU', {maximumFractionDigits:2}) : '-'}</td>
+                <td>${volDisplay}</td>
+                <td>${monthGvsSum.toLocaleString('ru-RU', {maximumFractionDigits:2})}</td>
+                <td style="font-weight:600;">${monthTotal.toLocaleString('ru-RU', {maximumFractionDigits:2})}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        }
+
+        curMonthStart.setMonth(curMonthStart.getMonth() + 1);
+    }
+
+    let grandTotal = totalHeatSum + totalGvsSum;
+    document.getElementById('totHeatDays').innerText = totalHeatDays;
+    document.getElementById('totHeatSum').innerText = totalHeatSum.toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' сум';
+    document.getElementById('totGvsVol').innerText = gvsMode === 'meter' ? totalGvsVol.toFixed(1) + ' м³' : '-';
+    document.getElementById('totGvsSum').innerText = totalGvsSum.toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' сум';
+    document.getElementById('totGrandSum').innerText = grandTotal.toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' сум';
+    document.getElementById('grandTotalText').innerText = grandTotal.toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' сум';
+
+    document.getElementById('results').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
